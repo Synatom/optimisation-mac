@@ -96,4 +96,10 @@ L'usure du SSD vient surtout du swap : tout gain de mémoire (M) ménage aussi l
 
 Un remède prouvé sur un premier Mac devient `modules/<ID>.sh`, avec trois commandes : `verifier`,
 `appliquer`, `annuler`. Chaque module est idempotent et réversible. Ce qui demande `sudo` demande le
-mot de passe de la personne devant le Mac.
+mot de passe de la personne devant le Mac. L'ordre d'application est dans le README.
+
+| Module | Ce qu'il fait | Gain mesuré sur le premier Mac (M4, 16 Go) |
+|---|---|---|
+| `D1-place-disque.sh` | Efface les brouillons des séances Claude Code fermées et les vieilles mises à jour de VS Code. | 3,1 Go rendus. |
+| `W2-awdl.sh` | Coupe AWDL jusqu'au redémarrage, remesure, et le rallume s'il n'y a pas de gain net. | Voir le journal du dépôt. |
+| `S1-spotlight.sh` | Guide l'exclusion du dossier de projets de Spotlight et la vérifie. | 4 440 fichiers de dépendances indexés pour rien. |

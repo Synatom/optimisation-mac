@@ -14,4 +14,4 @@ jobs:
       - name: Rien de personnel (dépôt public)
         run: bash outils/garde-public.sh --historique
       - name: shellcheck
-        run: shellcheck diagnostic.sh comparer.sh outils/garde-public.sh outils/crochets/pre-commit outils/crochets/commit-msg
+        run: shellcheck diagnostic.sh comparer.sh modules/*.sh outils/garde-public.sh outils/crochets/pre-commit outils/crochets/commit-msg

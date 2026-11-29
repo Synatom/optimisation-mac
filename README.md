@@ -26,6 +26,21 @@ bash comparer.sh        # met les deux derniers relevés côte à côte ; une é
 
 Mettre à jour le dépôt : `git pull`.
 
+## Appliquer les remèdes prouvés, dans cet ordre
+
+```sh
+bash diagnostic.sh                              # 1. relevé « avant »
+bash modules/D1-place-disque.sh liste           # 2. voir ce qui partira, puis :
+bash modules/D1-place-disque.sh appliquer       #    brouillons des séances fermées + vieilles mises à jour de VS Code
+bash modules/W2-awdl.sh appliquer               # 3. Wi-Fi : mot de passe administrateur ; se rallume seul si aucun gain
+bash modules/S1-spotlight.sh appliquer          # 4. 3 clics dans les Réglages (la personne devant le Mac)
+bash diagnostic.sh && bash comparer.sh          # 5. relevé « après » et preuve du gain
+```
+
+Chaque module accepte `verifier`, `appliquer` et `annuler`. Trois gestes restent à la personne devant le Mac, parce
+qu'ils touchent à son travail : fermer ses séances finies (`claude --resume` les reprend), régler Chrome
+(SOLUTIONS.md, M2b) et choisir la fréquence de l'écran (C3).
+
 ## Contenu
 
 - `diagnostic.sh` : mémoire, séances Claude Code, processeur, disque, Spotlight, Wi-Fi (latence, motif des pics, AWDL), DNS.
