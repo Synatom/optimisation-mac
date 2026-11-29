@@ -38,7 +38,7 @@ case "${1:-}" in
     echo "Confidentialité de la recherche : sélectionner $PROJETS et ~/.claude, cliquer sur « − », puis « OK »."
     ;;
   *)
-    sed -n '2,11p' "$0"
+    sed -n '2,10p' "$0"
     exit 2
     ;;
 esac
