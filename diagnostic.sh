@@ -72,10 +72,13 @@ stats_ping() {
 motif_ping() {
   awk '{printf "%s", ($1 > 20 ? "^" : "."); if (NR % 50 == 0) printf "\n"} END{print ""}' "$TMPF" | sed '/^$/d; s/^/    /'
 }
-# temps_dns SERVEUR → médiane en ms sur 8 noms
+# temps_dns SERVEUR → médiane en ms sur 8 noms. Un premier tour à blanc remplit le cache du serveur : sans lui,
+# le premier serveur interrogé paie seul les échecs de cache (le même 8.8.8.8 mesurait 21 ms puis 8 ms).
+NOMS_DNS="github.com apple.com google.com cloudflare.com wikipedia.org npmjs.com anthropic.com microsoft.com"
 temps_dns() {
   local nom q
-  for nom in github.com apple.com google.com cloudflare.com wikipedia.org npmjs.com anthropic.com microsoft.com; do
+  for nom in $NOMS_DNS; do dig +tries=1 +time=2 @"$1" "$nom" A > /dev/null 2>&1; done
+  for nom in $NOMS_DNS; do
     q="$(dig +tries=1 +time=2 @"$1" "$nom" A 2>/dev/null | awk '/Query time:/{print $4}')"
     echo "${q:-2000}"
   done | sort -n | awk '{v[NR]=$1} END{printf "%d", (v[4] + v[5]) / 2}'
