@@ -46,6 +46,10 @@ qu'ils touchent à son travail : fermer ses séances finies (`claude --resume` l
 
 - `diagnostic.sh` : mémoire, séances Claude Code, processeur, disque, Spotlight, Wi-Fi (latence, motif des pics, AWDL), DNS.
 - `comparer.sh` : avant et après, pour chaque mesure.
+- `suivi-charge.sh` : pendant un test de charge (plus de séances en même temps), un relevé par minute : séances, leur
+  mémoire, outils, mémoire libérable, swap, pression, charge. `bash suivi-charge.sh 60 90 releves/charge-<date>.tsv` écrit
+  chaque ligne dès qu'elle est prise ; le même fichier reprend un relevé coupé.
+- `garde-memoire.sh` : pendant le même test, prévient à voix haute quand la mémoire devient critique. Ne ferme rien.
 - `SOLUTIONS.md` : les remèdes, leurs compromis, et les mythes à éviter.
 - `releves/` : les relevés de ce Mac. Ils restent sur le Mac et ne sont jamais commités : ils contiennent des adresses du réseau local.
 
