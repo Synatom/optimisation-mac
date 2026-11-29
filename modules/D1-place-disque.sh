@@ -9,10 +9,14 @@
 #   bash modules/D1-place-disque.sh annuler     rien à annuler : ce sont des fichiers temporaires
 #
 # Brouillon d'une séance fermée = dossier /private/tmp/claude-<uid>/<projet>/<identifiant> dont aucun processus
-# vivant ne porte l'identifiant (registre ~/.claude/sessions et lignes de commande) ET pas touché depuis 12 h.
-# Sans registre lisible, rien n'est effacé (en cas de doute, on garde).
+# vivant ne porte l'identifiant (registre ~/.claude/sessions et lignes de commande) ET pas touché depuis
+# OPTIM_BROUILLONS_AGE_H heures (12 par défaut). Sans registre lisible, rien n'est effacé (en cas de doute, on garde).
+# Sur un Mac où des séances relisent les brouillons de séances fermées (une tour, un relais) : monter
+# OPTIM_BROUILLONS_AGE_H (ex. 168 = une semaine) ou mettre OPTIM_BROUILLONS_AGE_H=0 pour ne jamais y toucher.
 set -u
 export LC_ALL=C
+AGE_H="${OPTIM_BROUILLONS_AGE_H:-12}"
+case "$AGE_H" in '' | *[!0-9]*) echo "OPTIM_BROUILLONS_AGE_H doit être un nombre d'heures." >&2; exit 2 ;; esac
 BROUILLONS="/private/tmp/claude-$(id -u)"
 SHIPIT="$HOME/Library/Caches/com.microsoft.VSCode.ShipIt"
 UUID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -35,12 +39,16 @@ vivantes() {
 
 fermes() {
   local v d n
+  if [ "$AGE_H" -eq 0 ]; then
+    echo "OPTIM_BROUILLONS_AGE_H=0 : les brouillons des séances ne sont jamais touchés sur ce Mac." >&2
+    return
+  fi
   if [ ! -d "$HOME/.claude/sessions" ]; then
     echo "Pas de registre ~/.claude/sessions : impossible de savoir quelles séances vivent, rien n'est proposé." >&2
     return
   fi
   v="$(vivantes | sort -u)"
-  find "$BROUILLONS" -mindepth 2 -maxdepth 2 -type d -mmin +720 2>/dev/null | while read -r d; do
+  find "$BROUILLONS" -mindepth 2 -maxdepth 2 -type d -mmin +$((AGE_H * 60)) 2>/dev/null | while read -r d; do
     n="$(basename "$d")"
     printf '%s\n' "$n" | grep -q -x -E "$UUID" || continue
     printf '%s\n' "$v" | grep -q -x "$n" && continue
@@ -76,7 +84,7 @@ case "${1:-}" in
     echo "Rien à annuler : les outils recréent ces fichiers temporaires au besoin."
     ;;
   *)
-    sed -n '2,14p' "$0"
+    sed -n '2,15p' "$0"
     exit 2
     ;;
 esac
