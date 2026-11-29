@@ -47,7 +47,10 @@ case "${1:-}" in
       echo "Mot de passe refusé ou annulé : rien n'a changé."
       exit 1
     }
-    sleep 3
+    # Juste après la coupure, la radio se reconfigure : pendant environ 20 s, la latence est PIRE (mesuré sur le
+    # premier Mac : 61 pics sur 100). Mesurer trop tôt ferait rallumer AWDL à tort. On attend 30 s.
+    echo "Attente de 30 s : la radio se reconfigure..."
+    sleep 30
     read -r p95b picsb <<< "$(mesurer)"
     echo "Après : 95e centile $p95b ms, $picsb pics > 20 ms."
     if [ "$picsb" -le $((picsa / 2)) ] && awk -v a="$p95a" -v b="$p95b" 'BEGIN{exit !(b <= a / 2)}'; then
