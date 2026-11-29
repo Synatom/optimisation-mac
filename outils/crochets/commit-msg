@@ -1,0 +1,3 @@
+#!/bin/bash
+# Refuse le commit si son message contient une donnée personnelle (dépôt public).
+exec bash "$(git rev-parse --show-toplevel)/outils/garde-public.sh" --message "$1"

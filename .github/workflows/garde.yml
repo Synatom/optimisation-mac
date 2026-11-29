@@ -1,0 +1,17 @@
+name: garde
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+      - name: Rien de personnel (dépôt public)
+        run: bash outils/garde-public.sh --historique
+      - name: shellcheck
+        run: shellcheck diagnostic.sh comparer.sh outils/garde-public.sh outils/crochets/pre-commit outils/crochets/commit-msg
