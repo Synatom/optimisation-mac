@@ -29,6 +29,7 @@ vivantes() {
     # grep -o termine chaque sortie par un saut de ligne, même si la fiche n'en a pas (sed les collerait)
     grep -o -E '"sessionId" *: *"[0-9a-f-]{36}"' "$f" | grep -o -E "$UUID"
   done
+  # shellcheck disable=SC2009  # voulu : on extrait des identifiants de TOUTES les lignes de commande, pgrep ne le fait pas
   ps -axo command= | grep -o -E "$UUID"
 }
 
