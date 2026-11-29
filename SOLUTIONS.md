@@ -101,5 +101,5 @@ mot de passe de la personne devant le Mac. L'ordre d'application est dans le REA
 | Module | Ce qu'il fait | Gain mesuré sur le premier Mac (M4, 16 Go) |
 |---|---|---|
 | `D1-place-disque.sh` | Efface les brouillons des séances Claude Code fermées et les vieilles mises à jour de VS Code. | 3,1 Go rendus. |
-| `W2-awdl.sh` | Coupe AWDL jusqu'au redémarrage, attend 30 s, remesure, et le rallume s'il n'y a pas de gain net. | Vers la borne : 95e centile de 52 à 4,6 ms, pics > 20 ms de 10 à 0 sur 100 (trois mesures de suite). Vers Internet : écart-type de 19 à 1 ms. |
+| `W2-awdl.sh` | `appliquer` : test (coupe, attend 30 s, remesure, rallume sans gain net). `permanent` : surveillance qui recoupe AWDL toutes les 30 s, même après redémarrage, car macOS le rallume seul (vu 20 min après une coupure). `pause` : 15 min pour un AirDrop. | Vers la borne : 95e centile de 52 à 4,6 ms, pics > 20 ms de 10 à 0 sur 100 (trois mesures de suite). Vers Internet : écart-type de 19 à 1 ms. |
 | `S1-spotlight.sh` | Guide l'exclusion du dossier de projets de Spotlight et la vérifie. | 4 440 fichiers de dépendances indexés pour rien. |

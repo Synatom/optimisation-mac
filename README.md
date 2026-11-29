@@ -32,7 +32,8 @@ Mettre à jour le dépôt : `git pull`.
 bash diagnostic.sh                              # 1. relevé « avant »
 bash modules/D1-place-disque.sh liste           # 2. voir ce qui partira, puis :
 bash modules/D1-place-disque.sh appliquer       #    brouillons des séances fermées + vieilles mises à jour de VS Code
-bash modules/W2-awdl.sh appliquer               # 3. Wi-Fi : mot de passe administrateur ; se rallume seul si aucun gain
+bash modules/W2-awdl.sh appliquer               # 3. Wi-Fi, TEST : mot de passe administrateur ; se rallume seul si aucun gain
+bash modules/W2-awdl.sh permanent               #    si gain prouvé : surveillance qui recoupe AWDL (macOS le rallume seul)
 bash modules/S1-spotlight.sh appliquer          # 4. 3 clics dans les Réglages (la personne devant le Mac)
 bash diagnostic.sh && bash comparer.sh          # 5. relevé « après » et preuve du gain
 ```
