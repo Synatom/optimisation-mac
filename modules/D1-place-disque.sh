@@ -3,19 +3,19 @@
 # d'espace libre, macOS manque de place pour swapper et les séances ralentissent ou plantent.
 #
 #   bash modules/D1-place-disque.sh verifier    place libre et ce qui peut partir
-#   bash modules/D1-place-disque.sh appliquer   efface les brouillons des séances Claude Code FERMÉES et les
-#                                               mises à jour de VS Code déjà installées
-#   bash modules/D1-place-disque.sh liste       les dossiers que « appliquer » effacerait, avec leur taille
+#   bash modules/D1-place-disque.sh appliquer   efface les mises à jour de VS Code déjà installées
+#   bash modules/D1-place-disque.sh liste       les dossiers de séances que « appliquer » effacerait (aucun par défaut)
 #   bash modules/D1-place-disque.sh annuler     rien à annuler : ce sont des fichiers temporaires
 #
-# Brouillon d'une séance fermée = dossier /private/tmp/claude-<uid>/<projet>/<identifiant> dont aucun processus
-# vivant ne porte l'identifiant (registre ~/.claude/sessions et lignes de commande) ET pas touché depuis
-# OPTIM_BROUILLONS_AGE_H heures (12 par défaut). Sans registre lisible, rien n'est effacé (en cas de doute, on garde).
-# Sur un Mac où des séances relisent les brouillons de séances fermées (une tour, un relais) : monter
-# OPTIM_BROUILLONS_AGE_H (ex. 168 = une semaine) ou mettre OPTIM_BROUILLONS_AGE_H=0 pour ne jamais y toucher.
+# Les brouillons des séances Claude Code (/private/tmp/claude-<uid>/<projet>/<identifiant>) ne sont JAMAIS touchés
+# par défaut : une tour ou un relais relit souvent ceux d'une séance fermée (captures, vidéos, scripts d'une reprise).
+# Les effacer se demande en toutes lettres, en donnant un âge en heures (ex. 168 = une semaine) :
+#   OPTIM_BROUILLONS_AGE_H=168 bash modules/D1-place-disque.sh liste      puis la même chose avec « appliquer »
+# Ne partent alors que ceux dont aucun processus vivant ne porte l'identifiant (registre ~/.claude/sessions et
+# lignes de commande) ET pas touchés depuis cet âge. Sans registre lisible, rien n'est effacé (en cas de doute, on garde).
 set -u
 export LC_ALL=C
-AGE_H="${OPTIM_BROUILLONS_AGE_H:-12}"
+AGE_H="${OPTIM_BROUILLONS_AGE_H:-0}"
 case "$AGE_H" in '' | *[!0-9]*) echo "OPTIM_BROUILLONS_AGE_H doit être un nombre d'heures." >&2; exit 2 ;; esac
 BROUILLONS="/private/tmp/claude-$(id -u)"
 SHIPIT="$HOME/Library/Caches/com.microsoft.VSCode.ShipIt"
@@ -40,7 +40,8 @@ vivantes() {
 fermes() {
   local v d n
   if [ "$AGE_H" -eq 0 ]; then
-    echo "OPTIM_BROUILLONS_AGE_H=0 : les brouillons des séances ne sont jamais touchés sur ce Mac." >&2
+    echo "Brouillons des séances Claude Code : jamais touchés par défaut. Pour les effacer, le demander :" >&2
+    echo "  OPTIM_BROUILLONS_AGE_H=<heures> bash modules/D1-place-disque.sh liste   (voir l'aide)" >&2
     return
   fi
   if [ ! -d "$HOME/.claude/sessions" ]; then
@@ -59,11 +60,15 @@ fermes() {
 case "${1:-}" in
   verifier)
     echo "Libre : $(libre_go) Go."
-    liste="$(fermes)"
-    n="$(printf '%s' "$liste" | grep -c .)"
-    mo=0
-    [ "$n" -gt 0 ] && mo="$(printf '%s\n' "$liste" | tr '\n' '\0' | xargs -0 du -sk 2>/dev/null | awk '{s += $1} END{printf "%.0f", s / 1024}')"
-    echo "Brouillons de séances Claude Code fermées : $n dossiers, $mo Mo."
+    if [ "$AGE_H" -eq 0 ]; then
+      echo "Brouillons des séances Claude Code : gardés (jamais touchés par défaut ; l'aide dit comment les effacer)."
+    else
+      liste="$(fermes)"
+      n="$(printf '%s' "$liste" | grep -c .)"
+      mo=0
+      [ "$n" -gt 0 ] && mo="$(printf '%s\n' "$liste" | tr '\n' '\0' | xargs -0 du -sk 2>/dev/null | awk '{s += $1} END{printf "%.0f", s / 1024}')"
+      echo "Brouillons de séances Claude Code fermées, pas touchés depuis $AGE_H h : $n dossiers, $mo Mo."
+    fi
     echo "Mises à jour de VS Code déjà installées : $(taille_mo "$SHIPIT") Mo$(pgrep -f 'ShipIt' > /dev/null && echo ' (une mise à jour est en cours : on n'"'"'y touche pas)')."
     echo "À vider à la main, sans perte : le cache du lecteur de musique (réglage « Stockage » de l'appli), le cache npm"
     echo "(npm cache clean --force), les node_modules des projets dormants (npm ci les rebâtit)."
